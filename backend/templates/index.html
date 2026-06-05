@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI-Powered Music Store Analytics & Song Prediction Dashboard – visualise sales, artists, genres and forecast trends with machine learning." />
+  <title>🎵 Music Store Analytics | AI Dashboard</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+<!-- ═══════════════════════ SIDEBAR ════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">🎵</span>
+    <span class="logo-text">MusicAI</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#overview"     class="nav-item active" data-section="overview">
+      <i class="bi bi-grid-1x2-fill"></i> Overview
+    </a>
+    <a href="#songs"        class="nav-item" data-section="songs">
+      <i class="bi bi-music-note-list"></i> Top Songs
+    </a>
+    <a href="#artists"      class="nav-item" data-section="artists">
+      <i class="bi bi-person-badge-fill"></i> Artists
+    </a>
+    <a href="#genres"       class="nav-item" data-section="genres">
+      <i class="bi bi-vinyl-fill"></i> Genres
+    </a>
+    <a href="#trends"       class="nav-item" data-section="trends">
+      <i class="bi bi-graph-up-arrow"></i> Trends
+    </a>
+    <a href="#countries"    class="nav-item" data-section="countries">
+      <i class="bi bi-globe-americas"></i> Countries
+    </a>
+    <a href="#data-table"   class="nav-item" data-section="data-table">
+      <i class="bi bi-table"></i> Data Table
+    </a>
+    <a href="#prediction"   class="nav-item" data-section="prediction">
+      <i class="bi bi-robot"></i> AI Predict
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <span>Powered by ML + Flask</span>
+  </div>
+</aside>
+
+<!-- ═══════════════════════ MAIN CONTENT ═══════════════════════════════════ -->
+<main class="main-content" id="mainContent">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle Sidebar">
+      <i class="bi bi-list"></i>
+    </button>
+    <div class="topbar-title">Music Store Analytics Dashboard</div>
+    <div class="topbar-right">
+      <span class="status-dot"></span>
+      <span class="status-text">Live Data</span>
+    </div>
+  </header>
+
+  <!-- ─── Section: Overview KPI ─────────────────────────────── -->
+  <section class="section" id="overview">
+    <h2 class="section-title"><i class="bi bi-grid-1x2-fill"></i> Overview</h2>
+    <div class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card skeleton"></div>
+      <div class="kpi-card skeleton"></div>
+      <div class="kpi-card skeleton"></div>
+      <div class="kpi-card skeleton"></div>
+      <div class="kpi-card skeleton"></div>
+      <div class="kpi-card skeleton"></div>
+    </div>
+  </section>
+
+  <!-- ─── Section: Top Songs ────────────────────────────────── -->
+  <section class="section" id="songs">
+    <h2 class="section-title"><i class="bi bi-music-note-list"></i> Top Selling Songs</h2>
+    <div class="chart-card">
+      <canvas id="topSongsChart" height="320"></canvas>
+    </div>
+  </section>
+
+  <!-- ─── Section: Artists ──────────────────────────────────── -->
+  <section class="section" id="artists">
+    <h2 class="section-title"><i class="bi bi-person-badge-fill"></i> Top Artists by Revenue</h2>
+    <div class="chart-card">
+      <canvas id="topArtistsChart" height="320"></canvas>
+    </div>
+  </section>
+
+  <!-- ─── Section: Genres ───────────────────────────────────── -->
+  <section class="section" id="genres">
+    <h2 class="section-title"><i class="bi bi-vinyl-fill"></i> Genre Distribution</h2>
+    <div class="chart-row">
+      <div class="chart-card chart-card--half">
+        <canvas id="genrePieChart" height="300"></canvas>
+      </div>
+      <div class="chart-card chart-card--half">
+        <canvas id="genreBarChart" height="300"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Section: Trends ───────────────────────────────────── -->
+  <section class="section" id="trends">
+    <h2 class="section-title"><i class="bi bi-graph-up-arrow"></i> Sales Trend Over Years</h2>
+    <div class="chart-card">
+      <canvas id="salesTrendChart" height="300"></canvas>
+    </div>
+  </section>
+
+  <!-- ─── Section: Countries ────────────────────────────────── -->
+  <section class="section" id="countries">
+    <h2 class="section-title"><i class="bi bi-globe-americas"></i> Revenue by Country</h2>
+    <div class="chart-card">
+      <canvas id="countryChart" height="300"></canvas>
+    </div>
+  </section>
+
+  <!-- ─── Section: Data Table ───────────────────────────────── -->
+  <section class="section" id="data-table">
+    <h2 class="section-title"><i class="bi bi-table"></i> Song Data Explorer</h2>
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label for="filterGenre">Genre</label>
+        <select id="filterGenre"><option value="">All Genres</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="filterArtist">Artist Search</label>
+        <input type="text" id="filterArtist" placeholder="Search artist…" />
+      </div>
+      <button class="btn-primary" id="applyFilters">
+        <i class="bi bi-funnel-fill"></i> Apply
+      </button>
+      <button class="btn-outline" id="clearFilters">
+        <i class="bi bi-x-circle"></i> Clear
+      </button>
+    </div>
+    <div class="table-wrapper">
+      <table class="data-table" id="songsTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Song</th>
+            <th>Artist</th>
+            <th>Genre</th>
+            <th>Year</th>
+            <th>Sales</th>
+            <th>Streams</th>
+            <th>Rating</th>
+            <th>Revenue ($)</th>
+            <th>Country</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="10" class="loading-row">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ─── Section: AI Prediction ────────────────────────────── -->
+  <section class="section" id="prediction">
+    <h2 class="section-title"><i class="bi bi-robot"></i> AI Song Sales Prediction</h2>
+    <div class="prediction-grid">
+      <!-- Input Form -->
+      <div class="prediction-form card-glass">
+        <h3>Enter Song Details</h3>
+        <div class="form-group">
+          <label for="pred_streams"><i class="bi bi-play-circle"></i> Streams</label>
+          <input type="number" id="pred_streams" placeholder="e.g. 5000000" min="0" />
+        </div>
+        <div class="form-group">
+          <label for="pred_rating"><i class="bi bi-star-fill"></i> Rating (0–5)</label>
+          <input type="number" id="pred_rating" placeholder="e.g. 4.2" min="0" max="5" step="0.1" />
+        </div>
+        <div class="form-group">
+          <label for="pred_year"><i class="bi bi-calendar-event"></i> Release Year</label>
+          <input type="number" id="pred_year" placeholder="e.g. 2023" min="1950" max="2030" />
+        </div>
+        <div class="form-group">
+          <label for="pred_genre"><i class="bi bi-vinyl"></i> Genre</label>
+          <select id="pred_genre"><option value="">Select Genre</option></select>
+        </div>
+        <div class="form-group">
+          <label for="pred_country"><i class="bi bi-flag"></i> Country</label>
+          <select id="pred_country">
+            <option value="USA">USA</option><option value="UK">UK</option>
+            <option value="Canada">Canada</option><option value="Australia">Australia</option>
+            <option value="Germany">Germany</option><option value="France">France</option>
+            <option value="Japan">Japan</option><option value="Brazil">Brazil</option>
+            <option value="India">India</option><option value="Mexico">Mexico</option>
+            <option value="Spain">Spain</option><option value="Italy">Italy</option>
+            <option value="South Korea">South Korea</option>
+            <option value="Netherlands">Netherlands</option>
+            <option value="Sweden">Sweden</option>
+          </select>
+        </div>
+        <button class="btn-primary btn-predict" id="predictBtn">
+          <i class="bi bi-lightning-fill"></i> Predict Sales
+        </button>
+        <div class="error-msg" id="predError"></div>
+      </div>
+
+      <!-- Result Panel -->
+      <div class="prediction-result card-glass" id="predResult" style="display:none">
+        <div class="result-header">
+          <span class="result-icon">🎯</span>
+          <h3>Prediction Result</h3>
+        </div>
+        <div class="result-metric">
+          <span class="result-label">Predicted Sales</span>
+          <span class="result-value" id="resSales">—</span>
+        </div>
+        <div class="result-metric">
+          <span class="result-label">Estimated Revenue</span>
+          <span class="result-value" id="resRevenue">—</span>
+        </div>
+        <div class="result-metric">
+          <span class="result-label">Confidence Level</span>
+          <span class="result-badge" id="resConfidence">—</span>
+        </div>
+        <div class="result-chart-wrap">
+          <canvas id="predGaugeChart" height="180"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
